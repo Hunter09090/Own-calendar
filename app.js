@@ -11,7 +11,8 @@
 {date:'2026-09-13',day:1,month:4,year:1448,status:'announced'},
 {date:'2026-10-13',day:1,month:5,year:1448,status:'estimated'},
 {date:'2026-11-12',day:1,month:6,year:1448,status:'announced'},
-{date:'2026-12-11',day:1,month:7,year:1448,status:'estimated'}
+{date:'2026-12-11',day:1,month:7,year:1448,status:'estimated'},
+{date:'2027-01-10',day:1,month:8,year:1448,status:'estimated'}
 ];
 const hijriMonthBn=['মুহাররম','সফর','রবিউল আউয়াল','রবিউস সানি','জমাদিউল আউয়াল','জমাদিউস সানি','রজব','শাবান','রমজান','শাওয়াল','জিলকদ','জিলহজ'];
 function hijriInfo(d){
