@@ -1,12 +1,19 @@
 Own Calendar — Bangladesh
 
-বাংলা, ইংরেজি ও হিজরি তারিখসহ বহু বছরের ক্যালেন্ডার। GitHub Pages-এ প্রকাশযোগ্য static web app.
+বাংলা, ইংরেজি ও বাংলাদেশের হিজরি তারিখসহ বহু বছরের ক্যালেন্ডার। GitHub Pages-এ প্রকাশযোগ্য static web app.
 
-প্রথম সংস্করণ: মাস ও বছর পরিবর্তন, ১০০ বছর আগে/পরে নির্বাচন, বাংলা তারিখ রূপান্তর, ব্রাউজার-ভিত্তিক Umm al-Qura হিজরি তারিখ, তারিখের বিবরণ, বার্ষিক মাস তালিকা, সার্চ, ডার্ক মোড, প্রিন্ট এবং মৌলিক offline cache.
+বর্তমান সংস্করণ: মাস ও বছর পরিবর্তন, ১০০ বছর আগে/পরে নির্বাচন, বাংলা তারিখ, বাংলাদেশভিত্তিক হিজরি তারিখ, তারিখের বিবরণ, বার্ষিক মাস তালিকা, সার্চ, ডার্ক মোড, প্রিন্ট এবং মৌলিক offline cache.
 
-Accuracy notes:
-- Hijri uses browser islamic-umalqura and is NOT guaranteed to match Bangladesh National Moon Sighting Committee.
-- Holiday data is incomplete; movable holidays and yearly government gazette dates must be verified and added year by year.
-- Bangla calendar conversion must be validated against authoritative Bangladesh calendar references before production use.
+তারিখের নির্ভুলতা ও সীমাবদ্ধতা:
+- ২০২৬ সালের হিজরি মাস শুরুর ভিত্তি বাংলাদেশ আবহাওয়া অধিদপ্তরের ২০২৬/১৪৪৭-১৪৪৮ হিজরি তালিকা। ১৩ সেপ্টেম্বর ও ১২ নভেম্বর ২০২৬-এর জন্য বাংলাদেশে চাঁদ দেখার কমিটির ঘোষণাকে অগ্রাধিকার দেওয়া হয়েছে।
+- "সম্ভাব্য তারিখ" লেখা তারিখগুলো পূর্বপ্রকাশিত জ্যোতির্বৈজ্ঞানিক/সরকারি পূর্বাভাস; জাতীয় চাঁদ দেখা কমিটির পরবর্তী ঘোষণায় এক দিন পরিবর্তন হতে পারে।
+- বর্তমানে বাংলাদেশভিত্তিক হিজরি ডেটা ২০২৫-১২-২২ থেকে ২০২৭-০১-০৯ পর্যন্ত সীমিত। এর বাইরের তারিখে ভুল হিসাব দেখানোর বদলে "তথ্য পাওয়া যায়নি" দেখানো হয়। পরবর্তী বছরের সরকারি তালিকা ও চাঁদ দেখা কমিটির ঘোষণা যোগ করতে হবে।
+- বাংলা তারিখ রূপান্তরটি প্রথম সংস্করণ; প্রকাশের আগে বাংলাদেশি সরকারি পঞ্জিকার সঙ্গে আরও যাচাই প্রয়োজন।
+- সরকারি ছুটির তালিকা এখনো অসম্পূর্ণ। প্রতি বছরের সরকারি প্রজ্ঞাপন যাচাই করে ছুটি যোগ করতে হবে।
+
+Sources for the 2026 Hijri month-start data:
+- Bangladesh Meteorological Department, "২০২৬ খ্রিস্টাব্দ/১৪৪৭-১৪৪৮ হিজরি সনের আরবি মাসের ১ তারিখের তালিকা" (24 July 2025).
+- Bangladesh Sangbad Sangstha, "Jamadi-us-Sani month to begin on Nov 12" (10 November 2026).
+- Bangladesh moon-sighting committee announcement reported for Rabius Sani beginning 13 September 2026.
 
 Deploy: GitHub Settings > Pages > Deploy from branch > main > /(root).
