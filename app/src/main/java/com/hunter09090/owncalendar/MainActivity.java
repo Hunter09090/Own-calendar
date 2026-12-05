@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.net.Uri;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
 import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.os.Build;
@@ -44,6 +46,19 @@ public class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient());
         if (savedInstanceState == null) webView.loadUrl("https://hunter09090.github.io/Own-calendar/");
         else webView.restoreState(savedInstanceState);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (webView != null) rescheduleAllReminders();
+    }
+
+    private void rescheduleAllReminders() {
+        JSONArray items = readItems(this);
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject item = items.optJSONObject(i);
+            if (item != null && !item.optBoolean("completed", false)) ReminderScheduler.schedule(this, item);
+        }
     }
 
     private void requestNotificationPermission() {
@@ -100,6 +115,49 @@ public class MainActivity extends Activity {
                     context.startActivity(intent);
                 } catch (Exception ignored) { }
             }
+        }
+
+        @JavascriptInterface public String testNotification() {
+            try {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null || !nm.areNotificationsEnabled()) return "permission_denied";
+                String channel = "own_calendar_test_silent_v1";
+                if (Build.VERSION.SDK_INT >= 26) {
+                    NotificationChannel ch = new NotificationChannel(channel, "Own Calendar test (silent)", NotificationManager.IMPORTANCE_HIGH);
+                    ch.setSound(null, null);
+                    ch.enableVibration(false);
+                    nm.createNotificationChannel(ch);
+                }
+                Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(context, channel) : new Notification.Builder(context);
+                b.setSmallIcon(android.R.drawable.ic_dialog_info)
+                 .setContentTitle("Own Calendar")
+                 .setContentText("টেস্ট নোটিফিকেশন সফলভাবে এসেছে।")
+                 .setAutoCancel(true).setSound(null).setVibrate(new long[]{0}).setDefaults(0);
+                nm.notify(987654, b.build());
+                return "posted";
+            } catch (Exception e) { return "error:" + e.getClass().getSimpleName(); }
+        }
+
+        @JavascriptInterface public String scheduleTestAlarm() {
+            try {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null || !nm.areNotificationsEnabled()) return "notification_permission_denied";
+                JSONObject test = new JSONObject();
+                test.put("id", "own-calendar-test-alarm");
+                test.put("title", "Own Calendar · অ্যালার্ম পরীক্ষা");
+                test.put("note", "১ মিনিটের পরীক্ষামূলক রিমাইন্ডার সফল হয়েছে।");
+                test.put("when", System.currentTimeMillis() + 60000L);
+                test.put("repeat", "none");
+                JSONArray items = readItems(context), next = new JSONArray();
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject old = items.optJSONObject(i);
+                    if (old != null && !"own-calendar-test-alarm".equals(old.optString("id"))) next.put(old);
+                }
+                next.put(test);
+                saveItems(context, next);
+                String result = ReminderScheduler.schedule(context, test);
+                return "exact".equals(result) || "inexact".equals(result) ? "scheduled" : result;
+            } catch (Exception e) { return "error:" + e.getClass().getSimpleName(); }
         }
 
         @JavascriptInterface public String getReminders() { return readItems(context).toString(); }
