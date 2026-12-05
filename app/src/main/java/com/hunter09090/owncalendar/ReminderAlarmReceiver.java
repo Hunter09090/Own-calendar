@@ -71,7 +71,7 @@ public class ReminderAlarmReceiver extends BroadcastReceiver {
     }
     private boolean showNotification(Context context, JSONObject item) {
         NotificationManager manager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager == null || !manager.areNotificationsEnabled()) return false;
+        if (manager == null || (Build.VERSION.SDK_INT >= 24 && !manager.areNotificationsEnabled())) return false;
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel channel = new NotificationChannel(CHANNEL, "Calendar reminders (silent)", NotificationManager.IMPORTANCE_HIGH);
             channel.setSound(null, null);
