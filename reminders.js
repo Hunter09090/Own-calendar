@@ -2,7 +2,7 @@
 (()=> {
  const $=id=>document.getElementById(id);
  const KEY='own-calendar-reminders-v1';
- const bn=n=>String(n).replace(/\\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
+ const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
  const labels={none:'একবার',daily:'প্রতিদিন',weekly:'প্রতি সপ্তাহে',monthly:'প্রতি মাসে',yearly:'প্রতি বছর'};
  let reminders=[];
  const native=()=>window.OwnCalendarNative&&typeof window.OwnCalendarNative.saveReminder==='function';
@@ -17,7 +17,7 @@
  }
  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function remove(id){reminders=reminders.filter(r=>r.id!==id);persist();if(native()){try{window.OwnCalendarNative.cancelReminder(id)}catch{}}render()}
- $('rem-date').value=new Date().toISOString().slice(0,10);
+ $('rem-date').value=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
  $('reminder-form').addEventListener('submit',e=>{e.preventDefault();const title=$('rem-title').value.trim(),date=$('rem-date').value,time=$('rem-time').value;if(!title||!date||!time)return;const when=new Date(date+'T'+time+':00').getTime();if(!Number.isFinite(when)||when<=Date.now()){alert('ভবিষ্যতের একটি তারিখ ও সময় নির্বাচন করুন।');return}
    const r={id:'rem-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title,note:$('rem-note').value.trim(),when,repeat:$('rem-repeat').value,createdAt:Date.now()};
    reminders.push(r);persist();if(native()){try{window.OwnCalendarNative.scheduleReminder(r.id,r.title,r.note,String(r.when),r.repeat)}catch(err){console.error(err);alert('এই ডিভাইসে রিমাইন্ডার Schedule করা যায়নি।')}}
