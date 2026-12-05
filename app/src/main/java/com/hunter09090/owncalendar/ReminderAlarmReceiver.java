@@ -28,19 +28,43 @@ public class ReminderAlarmReceiver extends BroadcastReceiver {
             }
             String repeat = item.optString("repeat", "none");
             try {
-                if ("none".equals(repeat)) {
-                    item.put("completed", true);
+                if ("own-calendar-test-alarm".equals(id) || "none".equals(repeat)) {
+                    JSONArray kept = new JSONArray();
+                    for (int j = 0; j < items.length(); j++) {
+                        JSONObject candidate = items.optJSONObject(j);
+                        if (candidate != null && !id.equals(candidate.optString("id"))) kept.put(candidate);
+                    }
+                    MainActivity.saveItems(context, kept);
                 } else {
                     Calendar next = Calendar.getInstance();
                     next.setTimeInMillis(scheduled);
-                    int field = "daily".equals(repeat) ? Calendar.DAY_OF_YEAR :
-                            "weekly".equals(repeat) ? Calendar.WEEK_OF_YEAR :
-                            "monthly".equals(repeat) ? Calendar.MONTH : Calendar.YEAR;
-                    do { next.add(field, 1); } while (next.getTimeInMillis() <= System.currentTimeMillis());
+                    int originalDay = next.get(Calendar.DAY_OF_MONTH);
+                    if ("daily".equals(repeat)) next.add(Calendar.DAY_OF_YEAR, 1);
+                    else if ("weekly".equals(repeat)) next.add(Calendar.DAY_OF_MONTH, 7);
+                    else if ("monthly".equals(repeat)) {
+                        next.set(Calendar.DAY_OF_MONTH, 1);
+                        next.add(Calendar.MONTH, 1);
+                        next.set(Calendar.DAY_OF_MONTH, Math.min(originalDay, next.getActualMaximum(Calendar.DAY_OF_MONTH)));
+                    } else {
+                        int month = next.get(Calendar.MONTH);
+                        next.add(Calendar.YEAR, 1);
+                        if (month == Calendar.FEBRUARY && originalDay == 29)
+                            next.set(Calendar.DAY_OF_MONTH, Math.min(29, next.getActualMaximum(Calendar.DAY_OF_MONTH)));
+                    }
+                    while (next.getTimeInMillis() <= System.currentTimeMillis()) {
+                        if ("daily".equals(repeat)) next.add(Calendar.DAY_OF_YEAR, 1);
+                        else if ("weekly".equals(repeat)) next.add(Calendar.DAY_OF_MONTH, 7);
+                        else if ("monthly".equals(repeat)) {
+                            int day = next.get(Calendar.DAY_OF_MONTH);
+                            next.set(Calendar.DAY_OF_MONTH, 1);
+                            next.add(Calendar.MONTH, 1);
+                            next.set(Calendar.DAY_OF_MONTH, Math.min(day, next.getActualMaximum(Calendar.DAY_OF_MONTH)));
+                        } else next.add(Calendar.YEAR, 1);
+                    }
                     item.put("when", next.getTimeInMillis());
                     ReminderScheduler.schedule(context, item);
+                    MainActivity.saveItems(context, items);
                 }
-                MainActivity.saveItems(context, items);
             } catch (Exception ignored) { }
             return;
         }
