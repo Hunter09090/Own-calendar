@@ -24,20 +24,21 @@ public class ReminderAlarmReceiver extends BroadcastReceiver {
             if (scheduled > System.currentTimeMillis() + 1000L) { ReminderScheduler.schedule(context, item); return; }
             showNotification(context, item);
             String repeat = item.optString("repeat", "none");
-            if ("none".equals(repeat)) {
-                item.put("completed", true);
-            } else {
-                Calendar next = Calendar.getInstance();
-                next.setTimeInMillis(scheduled);
-                int field = "daily".equals(repeat) ? Calendar.DAY_OF_YEAR :
-                        "weekly".equals(repeat) ? Calendar.WEEK_OF_YEAR :
-                        "monthly".equals(repeat) ? Calendar.MONTH : Calendar.YEAR;
-                int amount = 1;
-                do { next.add(field, amount); } while (next.getTimeInMillis() <= System.currentTimeMillis());
-                item.put("when", next.getTimeInMillis());
-                ReminderScheduler.schedule(context, item);
-            }
-            MainActivity.saveItems(context, items);
+            try {
+                if ("none".equals(repeat)) {
+                    item.put("completed", true);
+                } else {
+                    Calendar next = Calendar.getInstance();
+                    next.setTimeInMillis(scheduled);
+                    int field = "daily".equals(repeat) ? Calendar.DAY_OF_YEAR :
+                            "weekly".equals(repeat) ? Calendar.WEEK_OF_YEAR :
+                            "monthly".equals(repeat) ? Calendar.MONTH : Calendar.YEAR;
+                    do { next.add(field, 1); } while (next.getTimeInMillis() <= System.currentTimeMillis());
+                    item.put("when", next.getTimeInMillis());
+                    ReminderScheduler.schedule(context, item);
+                }
+                MainActivity.saveItems(context, items);
+            } catch (Exception ignored) { }
             return;
         }
     }
