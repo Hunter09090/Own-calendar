@@ -3,6 +3,11 @@ package com.hunter09090.owncalendar;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -61,7 +66,41 @@ public class MainActivity extends Activity {
 
     public static class ReminderBridge {
         private final Context context;
-        ReminderBridge(Context context) { this.context = context.getApplicationContext(); }
+        private final MainActivity activity;
+        ReminderBridge(MainActivity activity) { this.activity = activity; this.context = activity.getApplicationContext(); }
+
+        @JavascriptInterface public String getStatus() {
+            JSONObject status = new JSONObject();
+            try {
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                status.put("notificationsEnabled", nm != null && nm.areNotificationsEnabled());
+                AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                status.put("exactAlarmAllowed", Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms()));
+                status.put("sdk", Build.VERSION.SDK_INT);
+            } catch (Exception ignored) { }
+            return status.toString();
+        }
+        @JavascriptInterface public void requestNotificationPermission() {
+            activity.runOnUiThread(() -> activity.requestNotificationPermission());
+        }
+        @JavascriptInterface public void openNotificationSettings() {
+            try {
+                Intent intent = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName());
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+            } catch (Exception ignored) { }
+        }
+        @JavascriptInterface public void openExactAlarmSettings() {
+            if (Build.VERSION.SDK_INT >= 31) {
+                try {
+                    Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                    intent.setData(Uri.parse("package:" + context.getPackageName()));
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intent);
+                } catch (Exception ignored) { }
+            }
+        }
 
         @JavascriptInterface public String getReminders() { return readItems(context).toString(); }
 
