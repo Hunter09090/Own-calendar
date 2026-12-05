@@ -88,7 +88,7 @@ public class MainActivity extends Activity {
             JSONObject status = new JSONObject();
             try {
                 NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-                status.put("notificationsEnabled", nm != null && nm.areNotificationsEnabled());
+                status.put("notificationsEnabled", nm != null && (Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled()));
                 AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
                 status.put("exactAlarmAllowed", Build.VERSION.SDK_INT < 31 || (am != null && am.canScheduleExactAlarms()));
                 status.put("sdk", Build.VERSION.SDK_INT);
@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String testNotification() {
             try {
                 NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm == null || !nm.areNotificationsEnabled()) return "permission_denied";
+                if (nm == null || (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled())) return "permission_denied";
                 String channel = "own_calendar_test_silent_v1";
                 if (Build.VERSION.SDK_INT >= 26) {
                     NotificationChannel ch = new NotificationChannel(channel, "Own Calendar test (silent)", NotificationManager.IMPORTANCE_HIGH);
@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String scheduleTestAlarm() {
             try {
                 NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm == null || !nm.areNotificationsEnabled()) return "notification_permission_denied";
+                if (nm == null || (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled())) return "notification_permission_denied";
                 JSONObject test = new JSONObject();
                 test.put("id", "own-calendar-test-alarm");
                 test.put("title", "Own Calendar · অ্যালার্ম পরীক্ষা");
