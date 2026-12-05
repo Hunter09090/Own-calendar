@@ -19,7 +19,8 @@
  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
  function remove(id){reminders=reminders.filter(r=>r.id!==id);persist();if(native()){try{window.OwnCalendarNative.cancelReminder(id)}catch{}}render()}
  $('rem-date').value=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
- $('notification-permission')?.addEventListener('click',()=>{if(native()){window.OwnCalendarNative.requestNotificationPermission();window.OwnCalendarNative.openNotificationSettings();setTimeout(updateNotificationStatus,1200)}else if('Notification'in window){Notification.requestPermission().then(updateNotificationStatus)}});
+ $('notification-permission')?.addEventListener('click',()=>{if(native()){window.OwnCalendarNative.requestNotificationPermission();setTimeout(updateNotificationStatus,1200)}else if('Notification'in window){Notification.requestPermission().then(updateNotificationStatus)}});
+ $('notification-settings')?.addEventListener('click',()=>{if(native()){window.OwnCalendarNative.openNotificationSettings();setTimeout(updateNotificationStatus,1500)}});
  $('exact-alarm-permission')?.addEventListener('click',()=>{if(native()){window.OwnCalendarNative.openExactAlarmSettings();setTimeout(updateNotificationStatus,1500)}else alert('নির্ভুল ব্যাকগ্রাউন্ড অ্যালার্মের জন্য Android APK ব্যবহার করুন।')});
  $('reminder-form').addEventListener('submit',e=>{e.preventDefault();const title=$('rem-title').value.trim(),date=$('rem-date').value,time=$('rem-time').value;if(!title||!date||!time)return;const when=new Date(date+'T'+time+':00').getTime();if(!Number.isFinite(when)||when<=Date.now()){alert('ভবিষ্যতের একটি তারিখ ও সময় নির্বাচন করুন।');return}
    const r={id:'rem-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),title,note:$('rem-note').value.trim(),when,repeat:$('rem-repeat').value,createdAt:Date.now()};
