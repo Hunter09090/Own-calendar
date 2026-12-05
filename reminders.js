@@ -5,7 +5,7 @@
  const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[+d]);
  const labels={none:'একবার',daily:'প্রতিদিন',weekly:'প্রতি সপ্তাহে',monthly:'প্রতি মাসে',yearly:'প্রতি বছর'};
  let reminders=[];
- const native=()=>window.OwnCalendarNative&&typeof window.OwnCalendarNative.saveReminder==='function';
+ const native=()=>window.OwnCalendarNative&&typeof window.OwnCalendarNative.saveAllReminders==='function';
  function read(){try{const raw=localStorage.getItem(KEY);reminders=raw?JSON.parse(raw):[]}catch{reminders=[]}
    if(native()){try{const data=JSON.parse(window.OwnCalendarNative.getReminders());if(Array.isArray(data)){reminders=data;localStorage.setItem(KEY,JSON.stringify(data))}}catch{}}
  }
