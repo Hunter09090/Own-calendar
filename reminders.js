@@ -28,5 +28,5 @@
    else if('Notification'in window&&Notification.permission==='default'){Notification.requestPermission().catch(()=>{})}
    $('rem-title').value='';$('rem-note').value='';render();
  });
- read();render();updateNotificationStatus();setInterval(updateNotificationStatus,5000);
+ read();render();if(native()){try{window.OwnCalendarNative.saveAllReminders(JSON.stringify(reminders))}catch(e){console.warn('Reminder reschedule failed',e)}}updateNotificationStatus();setInterval(updateNotificationStatus,5000);
 })();
