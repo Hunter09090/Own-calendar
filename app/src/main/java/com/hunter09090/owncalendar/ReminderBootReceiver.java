@@ -11,7 +11,8 @@ public class ReminderBootReceiver extends BroadcastReceiver {
         if (intent == null || (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                 && !"android.intent.action.MY_PACKAGE_REPLACED".equals(intent.getAction())
                 && !Intent.ACTION_TIME_CHANGED.equals(intent.getAction())
-                && !Intent.ACTION_TIMEZONE_CHANGED.equals(intent.getAction()))) return;
+                && !Intent.ACTION_TIMEZONE_CHANGED.equals(intent.getAction())
+                && !"android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED".equals(intent.getAction()))) return;
         JSONArray items = MainActivity.readItems(context);
         for (int i = 0; i < items.length(); i++) {
             JSONObject item = items.optJSONObject(i);
