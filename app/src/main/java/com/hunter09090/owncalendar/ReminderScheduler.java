@@ -20,8 +20,10 @@ public final class ReminderScheduler {
         AlarmManager manager = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (manager == null) return "alarm_manager_unavailable";
         if (Build.VERSION.SDK_INT >= 31 && manager.canScheduleExactAlarms()) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
-            return "exact";
+            try {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
+                return "exact";
+            } catch (SecurityException ignored) { }
         }
         manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, when, pending);
         return "inexact";
